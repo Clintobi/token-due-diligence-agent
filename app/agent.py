@@ -18,6 +18,7 @@ import statistics
 from datetime import datetime, timezone
 
 from .client import ApiError, CoinGeckoClient
+from .scoring import score_report
 
 BASE58_RE = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 
@@ -148,7 +149,7 @@ class DueDiligenceAgent:
         pools = None
         if mint_address:
             try:
-                self._track("GET /onchain/networks/solana/tokens/{address}/top_pools")
+                self._track("GET /onchain/networks/solana/tokens/{address}/pools")
                 pools = self.client.onchain_top_pools(mint_address).get("data") or []
             except ApiError as exc:
                 if exc.status in (401, 403):
@@ -200,20 +201,32 @@ class DueDiligenceAgent:
             "onchain_fdv_usd": self._to_float((onchain_attrs or {}).get("fdv_usd")),
             "onchain_market_cap_usd": self._to_float((onchain_attrs or {}).get("market_cap_usd")),
             "top_pool": None,
+            "top_pools": [],
         }
         snap = report["market_snapshot"]
         if snap["total_volume_24h_usd"] and snap["market_cap_usd"]:
             liq["volume_to_market_cap_ratio"] = snap["total_volume_24h_usd"] / snap["market_cap_usd"]
         if pools:
-            top = pools[0].get("attributes") or {}
-            liq["top_pool"] = {
-                "name": top.get("name"),
-                "reserve_in_usd": self._to_float(top.get("reserve_in_usd")),
-                "volume_24h_usd": self._to_float((top.get("volume_usd") or {}).get("h24")),
-            }
+            parsed_pools = []
+            for pool in pools:
+                attrs = pool.get("attributes") or {}
+                parsed_pools.append(
+                    {
+                        "name": attrs.get("name"),
+                        "address": attrs.get("address"),
+                        "reserve_in_usd": self._to_float(attrs.get("reserve_in_usd")),
+                        "volume_24h_usd": self._to_float((attrs.get("volume_usd") or {}).get("h24")),
+                    }
+                )
+            # Rank by reserve (liquidity depth), the endpoint's own notion of
+            # "top" pool; keep the three deepest for the report.
+            parsed_pools.sort(key=lambda p: p["reserve_in_usd"] or 0, reverse=True)
+            liq["top_pools"] = parsed_pools[:3]
+            liq["top_pool"] = parsed_pools[0] if parsed_pools else None
         report["liquidity_volume"] = liq
 
         report["risk_flags"] = self._risk_flags(report)
+        report["score"] = score_report(report)
         report["verdict"] = self._verdict(report)
         report["sources"] = {
             "endpoints_used": self.endpoints_used,

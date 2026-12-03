@@ -79,14 +79,16 @@ def render_text(report: dict) -> str:
     lines.append(f"Onchain (Solana) total pool reserves: {_money(l.get('onchain_total_reserve_usd'))}")
     lines.append(f"Onchain (Solana) 24h volume: {_money(l.get('onchain_volume_24h_usd'))}")
     lines.append(f"Onchain FDV: {_money(l.get('onchain_fdv_usd'))}")
-    top_pool = l.get("top_pool")
-    if top_pool:
-        lines.append(
-            f"Top pool: {top_pool.get('name')} -- reserves {_money(top_pool.get('reserve_in_usd'))}, "
-            f"24h volume {_money(top_pool.get('volume_24h_usd'))}"
-        )
+    top_pools = l.get("top_pools") or ([l["top_pool"]] if l.get("top_pool") else [])
+    if top_pools:
+        lines.append("Top Solana pools (by reserves, CoinGecko onchain):")
+        for i, pool in enumerate(top_pools, 1):
+            lines.append(
+                f"  {i}. {pool.get('name')} -- reserves {_money(pool.get('reserve_in_usd'))}, "
+                f"24h volume {_money(pool.get('volume_24h_usd'))}"
+            )
     else:
-        lines.append("Top pool: not included in this run (see notes)")
+        lines.append("Top pools: not included in this run (see notes)")
 
     lines.append(f"\n## Price trend ({tr.get('window_days', 30)} days, computed from CoinGecko price history)")
     if tr.get("data_points"):
@@ -103,6 +105,20 @@ def render_text(report: dict) -> str:
             lines.append(f"[{flag['level'].upper()}] {flag['message']}")
     else:
         lines.append("No risk flags generated.")
+
+    score = report.get("score") or {}
+    lines.append("\n## Overall score (computed from the figures above)")
+    if score.get("total") is not None:
+        lines.append(f"Score: {score['total']}/100 -- {score.get('grade')}")
+        for name, comp in (score.get("components") or {}).items():
+            pts = comp.get("points")
+            lines.append(
+                f"  - {name}: {'not scored' if pts is None else f'{pts}/{comp['max']}'} ({comp.get('basis')})"
+            )
+        if score.get("rescaled_over_available_components"):
+            lines.append("  (total rescaled over the components CoinGecko reported data for)")
+    else:
+        lines.append("Score: not computed -- insufficient data reported.")
 
     lines.append("\n## Verdict")
     lines.append(report["verdict"])

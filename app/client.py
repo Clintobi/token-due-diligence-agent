@@ -137,5 +137,11 @@ class CoinGeckoClient:
         return self.get(f"/onchain/networks/solana/tokens/{address}")
 
     def onchain_top_pools(self, address: str) -> dict:
-        """Top liquidity pools for a Solana token. Requires an API key (401 without one)."""
-        return self.get(f"/onchain/networks/solana/tokens/{address}/top_pools")
+        """Top liquidity pools for a Solana token, via the documented
+        ``/onchain/networks/{network}/tokens/{token_address}/pools`` endpoint
+        ("Top pools by token contract address" in the CoinGecko docs).
+        Requires an API key (401 without one). Note: there is no
+        ``.../top_pools`` path endpoint -- ``top_pools`` is only an
+        ``include`` parameter on the token endpoint; the old path returns
+        404 even with a valid key (verified 3 Dec 2026)."""
+        return self.get(f"/onchain/networks/solana/tokens/{address}/pools")

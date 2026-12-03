@@ -1,67 +1,52 @@
-"""Minimal Flask web UI for the Token Due-Diligence Agent.
+"""Flask web UI for the Token Due-Diligence Agent.
 
 Run:
     python -m app.web            # http://127.0.0.1:5000
+    gunicorn app.web:app         # optional production server
 
 Routes:
-    GET  /              -- form + report (query param ?token=...)
-    POST /              -- form submit (field: token)
-    GET  /api/report?token=...   -- JSON report
-    GET  /health        -- {"status": "ok", "api_mode": ...}
+    GET  /                       token lookup form + styled report
+    POST /                       form submit
+    GET  /screener               ranked watchlist from the latest logged scan,
+                                 recent decision-log entries and alerts
+    POST /screener/run           run a fresh watchlist scan, then show it
+    GET  /api/report?token=...   JSON due-diligence report
+    GET  /api/screener           JSON of the latest logged scan
+    POST /api/screener/run       run a scan, return it as JSON
+    GET  /api/history            recent decision-log entries + alerts as JSON
+    GET  /health                 {"status": "ok", "api_mode": ...}
 """
 
 from __future__ import annotations
 
 import html
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, redirect, request, url_for
 
+from . import store
 from .agent import DueDiligenceAgent
 from .client import ApiError, CoinGeckoClient
-from .render import render_text
+from .render_html import lookup_form, page, render_report_html, render_screener_html
+from .screener import Screener
 
 app = Flask(__name__)
 
-PAGE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solana Token Due-Diligence Agent</title>
-<style>
-  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 820px; padding: 0 1rem; }
-  form { display: flex; gap: .5rem; margin: 1rem 0; }
-  input[type=text] { flex: 1; padding: .6rem; font-size: 1rem; }
-  button { padding: .6rem 1.2rem; font-size: 1rem; cursor: pointer; }
-  pre { background: #111; color: #eee; padding: 1rem; overflow-x: auto; white-space: pre-wrap; }
-  .error { background: #fee; border: 1px solid #c66; padding: 1rem; }
-  .hint { color: #555; font-size: .9rem; }
-</style>
-</head>
-<body>
-<h1>Solana Token Due-Diligence Agent</h1>
-<p>Paste a <strong>Solana token mint address</strong> or a <strong>ticker / CoinGecko coin id</strong>
-(e.g. <code>solana</code>, <code>BONK</code>, or the wrapped SOL mint
-<code>So11111111111111111111111111111111111111112</code>) and get a structured
-due-diligence report built entirely from live CoinGecko data.</p>
-<form method="post" action="/">
-  <input type="text" name="token" placeholder="Mint address or ticker" value="__TOKEN__" required>
-  <button type="submit">Run report</button>
-</form>
-<p class="hint">API mode: __API_MODE__. Every number in the report comes from the CoinGecko API;
-missing fields are stated, never invented.</p>
-__RESULT__
-</body>
-</html>"""
 
-
-def _render_page(token: str = "", result_html: str = "") -> str:
-    client = CoinGeckoClient()
-    return (
-        PAGE.replace("__TOKEN__", html.escape(token, quote=True))
-        .replace("__API_MODE__", html.escape(client.mode))
-        .replace("__RESULT__", result_html)
+def _stored_scan_for_display() -> dict | None:
+    scan = store.latest_scan(kinds=store.WATCHLIST_KINDS)
+    if not scan:
+        return None
+    entries = sorted(
+        scan["entries"],
+        key=lambda e: (e.get("score") is None, -(e.get("score") or 0)),
     )
+    for i, e in enumerate(entries, 1):
+        e["rank"] = i
+    scan["entries"] = entries
+    scan["scan_id"] = scan.get("id")
+    scan["scanned_at_utc"] = scan.get("ts_utc")
+    scan["errors"] = []
+    return scan
 
 
 @app.get("/health")
@@ -84,18 +69,65 @@ def api_report():
 @app.route("/", methods=["GET", "POST"])
 def index():
     token = ""
-    result_html = ""
     if request.method == "POST":
         token = (request.form.get("token") or "").strip()
     else:
         token = (request.args.get("token") or "").strip()
+
+    body = (
+        "<h1>Solana Token Due-Diligence Agent</h1>"
+        "<p class=\"sub\">Paste a Solana mint address, a ticker or a CoinGecko coin id. The agent pulls "
+        "live CoinGecko market and onchain Solana data, scores the token on a published rubric, flags "
+        "the risks and gives a plain-language verdict. Every number is from the CoinGecko API — missing "
+        "data is stated, never invented.</p>"
+        + lookup_form(token)
+    )
     if token:
         try:
             report = DueDiligenceAgent().build_report(token)
-            result_html = "<pre>" + html.escape(render_text(report)) + "</pre>"
+            store.save_scan([store.entry_from_report(report)], kind="report",
+                            api_mode=report["api_mode"])
+            body += render_report_html(report)
         except (ApiError, ValueError) as exc:
-            result_html = f'<div class="error">Error: {html.escape(str(exc))}</div>'
-    return _render_page(token, result_html)
+            body += f"<div class=\"error\">Error: {html.escape(str(exc))}</div>"
+    return page("Solana Token Due-Diligence Agent", body)
+
+
+@app.get("/screener")
+def screener_page():
+    scan = _stored_scan_for_display()
+    history = store.recent_entries(limit=10)
+    alerts = store.recent_alerts(limit=10)
+    return render_screener_html(scan, history, alerts)
+
+
+@app.post("/screener/run")
+def screener_run():
+    Screener().scan(kind="scan")
+    return redirect(url_for("screener_page"))
+
+
+@app.get("/api/screener")
+def api_screener():
+    scan = store.latest_scan(kinds=store.WATCHLIST_KINDS)
+    if not scan:
+        return jsonify({"error": "No scans logged yet. POST /api/screener/run or run `python -m app.cli scan`."}), 404
+    return jsonify(scan)
+
+
+@app.post("/api/screener/run")
+def api_screener_run():
+    scan = Screener().scan(kind="scan")
+    out = {k: v for k, v in scan.items() if k != "reports"}
+    return jsonify(out)
+
+
+@app.get("/api/history")
+def api_history():
+    return jsonify({
+        "entries": store.recent_entries(limit=50),
+        "alerts": store.recent_alerts(limit=50),
+    })
 
 
 if __name__ == "__main__":
