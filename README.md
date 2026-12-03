@@ -178,6 +178,25 @@ fact.
 - `GET /api/history` — decision-log entries + alerts as JSON.
 - `GET /health` — status + API mode.
 
+### Deploying to Vercel
+
+The web UI is deployed to Vercel as a single Python serverless function:
+
+- `api/index.py` re-exports the Flask app from `app/web.py`, and
+  `vercel.json` rewrites every path to that function (Flask does the
+  routing) with a 60-second max duration. Dependencies come from
+  `requirements.txt`. These two files are deployment-only; nothing else
+  about the project changes.
+- Set `COINGECKO_API_KEY` as a project environment variable (Production
+  and Preview) in Vercel — never commit it. Without it the deployment
+  falls back to CoinGecko's public API at a reduced rate.
+- The SQLite decision log cannot persist on serverless storage: on
+  Vercel the store writes to `/tmp/agent.db` (see `app/store.py`), which
+  lasts only as long as the function instance, and every store call in
+  the web layer is best-effort — if logging fails, reports and the
+  screener still render. Run the app locally (or on a host with a disk)
+  for a durable decision log.
+
 ## Limitations (found in live testing — see TESTING.md)
 
 - **Onchain pool data needs a key.** The pools endpoint returns HTTP 401 on
@@ -205,6 +224,8 @@ app/render.py       Text/Markdown rendering of a report
 app/render_html.py  HTML rendering (report page, screener page)
 app/cli.py          CLI entry point (report / scan / check / monitor / history)
 app/web.py          Flask web UI + JSON API
+api/index.py        Vercel serverless entry point (re-exports app.web:app)
+vercel.json         Vercel rewrites + function config (deployment only)
 watchlist.json      Default watchlist (SOL, BONK, JUP, WIF, JTO)
 test-output/        Captured live test runs (see TESTING.md)
 data/               Decision log database (git-ignored, created at runtime)
