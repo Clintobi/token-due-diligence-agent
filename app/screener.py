@@ -44,7 +44,12 @@ class Screener:
 
         scan_id = None
         if persist and entries:
-            scan_id = store.save_scan(entries, kind=kind, api_mode=self.client.mode)
+            try:
+                scan_id = store.save_scan(entries, kind=kind, api_mode=self.client.mode)
+            except Exception:
+                # Logging is best-effort (e.g. read-only serverless
+                # filesystem): the scan result still stands without it.
+                scan_id = None
 
         return {
             "scan_id": scan_id,

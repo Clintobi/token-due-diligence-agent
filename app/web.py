@@ -33,7 +33,13 @@ app = Flask(__name__)
 
 
 def _stored_scan_for_display() -> dict | None:
-    scan = store.latest_scan(kinds=store.WATCHLIST_KINDS)
+    try:
+        scan = store.latest_scan(kinds=store.WATCHLIST_KINDS)
+    except Exception:
+        # Decision-log storage unavailable (e.g. read-only serverless
+        # filesystem): the screener page degrades to its empty state
+        # instead of failing.
+        return None
     if not scan:
         return None
     entries = sorted(
@@ -85,8 +91,13 @@ def index():
     if token:
         try:
             report = DueDiligenceAgent().build_report(token)
-            store.save_scan([store.entry_from_report(report)], kind="report",
-                            api_mode=report["api_mode"])
+            try:
+                store.save_scan([store.entry_from_report(report)], kind="report",
+                                api_mode=report["api_mode"])
+            except Exception:
+                # Logging is best-effort: a storage failure (e.g. a
+                # read-only serverless filesystem) must not sink the report.
+                pass
             body += render_report_html(report)
         except (ApiError, ValueError) as exc:
             body += f"<div class=\"error\">Error: {html.escape(str(exc))}</div>"
@@ -96,8 +107,11 @@ def index():
 @app.get("/screener")
 def screener_page():
     scan = _stored_scan_for_display()
-    history = store.recent_entries(limit=10)
-    alerts = store.recent_alerts(limit=10)
+    try:
+        history = store.recent_entries(limit=10)
+        alerts = store.recent_alerts(limit=10)
+    except Exception:
+        history, alerts = [], []
     return render_screener_html(scan, history, alerts)
 
 
@@ -109,7 +123,10 @@ def screener_run():
 
 @app.get("/api/screener")
 def api_screener():
-    scan = store.latest_scan(kinds=store.WATCHLIST_KINDS)
+    try:
+        scan = store.latest_scan(kinds=store.WATCHLIST_KINDS)
+    except Exception:
+        scan = None
     if not scan:
         return jsonify({"error": "No scans logged yet. POST /api/screener/run or run `python -m app.cli scan`."}), 404
     return jsonify(scan)
@@ -124,9 +141,14 @@ def api_screener_run():
 
 @app.get("/api/history")
 def api_history():
+    try:
+        entries = store.recent_entries(limit=50)
+        alerts = store.recent_alerts(limit=50)
+    except Exception:
+        entries, alerts = [], []
     return jsonify({
-        "entries": store.recent_entries(limit=50),
-        "alerts": store.recent_alerts(limit=50),
+        "entries": entries,
+        "alerts": alerts,
     })
 
 

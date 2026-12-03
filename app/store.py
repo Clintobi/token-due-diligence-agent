@@ -13,11 +13,25 @@ Alerts raised by the monitor are stored in the same database.
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parent.parent / "data" / "agent.db"
+
+def _default_db_path() -> Path:
+    # AGENT_DB_PATH wins when set. On Vercel (and other serverless hosts)
+    # the deployment bundle is read-only, so the log goes to /tmp instead:
+    # writable, but ephemeral — it lasts only as long as the function
+    # instance, which is acceptable for the hosted demo.
+    if os.environ.get("AGENT_DB_PATH"):
+        return Path(os.environ["AGENT_DB_PATH"])
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/agent.db")
+    return Path(__file__).resolve().parent.parent / "data" / "agent.db"
+
+
+DB_PATH = _default_db_path()
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS scans (
