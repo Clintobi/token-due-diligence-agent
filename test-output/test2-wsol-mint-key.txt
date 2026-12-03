@@ -1,0 +1,65 @@
+========================================================================
+TOKEN DUE-DILIGENCE REPORT -- Wrapped SOL (WSOL)
+Fetched: 2026-12-03 21:03 UTC | API mode: pro (API key)
+========================================================================
+
+## What this token is
+Name: Wrapped SOL
+Symbol: WSOL
+CoinGecko id: wrapped-solana
+Solana mint: So11111111111111111111111111111111111111112
+Categories: Crypto-Backed Tokens, Wrapped-Tokens, Solana Ecosystem
+Homepage: https://solana.com/
+
+## Market snapshot (CoinGecko)
+Price: $68.26
+Market cap: $945,965,352.00 (rank: not reported by CoinGecko)
+Fully diluted valuation: $960,369,621.00
+24h volume: $645,087,573.00
+24h range: $62.61 - $71.68
+Circulating supply: 13,864,352
+Total supply: 14,075,465
+Max supply: not reported by CoinGecko
+Change: 24h -5.58% | 7d -4.10% | 30d -26.89%
+All-time high: $290.30 (-76.49% from ATH)
+
+## Liquidity & volume health
+24h volume / market cap: 68.19%
+Onchain (Solana) total pool reserves: $16,084,394,827.90
+Onchain (Solana) 24h volume: $2,799,182,346.78
+Onchain FDV: $946,002,991.66
+Top Solana pools (by reserves, CoinGecko onchain):
+  1. XMR / SOL -- reserves $2,210,293,883.15, 24h volume $1,748,110.06
+  2. MONERO / SOL -- reserves $2,207,122,589.80, 24h volume $1,852,996.51
+  3. MONERO / SOL -- reserves $2,202,255,236.71, 24h volume $2,525,063.13
+
+## Price trend (30 days, computed from CoinGecko price history)
+Start: $93.56 -> End: $68.23 (-27.07%)
+Window high / low: $96.76 / $63.18
+Daily volatility (std dev of daily returns): 3.26%
+
+## Risk flags
+[LOW] Trading activity looks healthy: 24h volume is 68.19% of market cap.
+[LOW] Onchain liquidity is substantial: $16,084,394,828 in Solana pool reserves.
+[LOW] Volatility is moderate: daily return standard deviation is 3.3% over 30d.
+
+## Overall score (computed from the figures above)
+Score: 73/100 -- mixed-positive — broadly sound, some flags to weigh
+  - liquidity: 30/30 (Solana onchain pool reserves $16,084,394,828 (CoinGecko onchain))
+  - standing: 16/25 (market cap $945,965,352)
+  - trend: 5/20 (30d price change -27.1% (computed from CoinGecko price history))
+  - stability: 12/15 (daily volatility 3.26% (computed from CoinGecko price history))
+  - activity: 10/10 (24h volume is 68.19% of market cap)
+
+## Verdict
+Wrapped SOL (WSOL) at $68.26. On the metrics CoinGecko reports, nothing stands out as a red flag; it screens as an established, liquid token. Still confirm pool depth on a Solana DEX before trading.
+
+## Sources
+CoinGecko API (pro (API key) mode), endpoints used:
+- GET /onchain/networks/solana/tokens/{address}
+- GET /coins/{id}
+- GET /coins/markets?ids=
+- GET /coins/{id}/market_chart?days=30
+- GET /onchain/networks/solana/tokens/{address}/pools
+Every figure above comes from these API responses, or is a statistic
+computed from the returned price history (labelled as computed).

@@ -1,0 +1,24 @@
+====================================================================================================
+WATCHLIST SCREENER -- scanned 2026-12-03 21:09 UTC | API mode: pro (API key)
+Decision log: scan #7 saved to data/agent.db
+====================================================================================================
+ #  Token                                 Price         Mkt cap      30d  Volat.  Score  Grade
+----------------------------------------------------------------------------------------------------
+ 1  Solana (SOL)                         $68.03 $40,376,869,947   -27.3%    3.3%     76  strong
+ 2  Jupiter (JUP)                         $0.23    $754,760,370    -8.4%    5.1%     65  mixed-positive
+ 3  dogwifhat (WIF)                       $0.13    $133,630,510   -22.6%    4.4%     59  mixed-positive
+ 4  Bonk (BONK)                     $0.00000203    $178,875,481   -28.0%    4.7%     57  mixed-positive
+ 5  Jito (JTO)                            $0.21    $115,065,956   -40.0%    5.2%     48  mixed
+
+Verdicts:
+- SOL: Solana (SOL) at $68.03. On the metrics CoinGecko reports, nothing stands out as a red flag; it screens as an established, liquid token. Still confirm pool depth on a Solana DEX before trading.
+- JUP: Jupiter (JUP) at $0.227319. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+- WIF: dogwifhat (WIF) at $0.13376. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+- BONK: Bonk (BONK) at $0.00000203. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+- JTO: Jito (JTO) at $0.208896. Treat with caution: 1 high-severity flag(s) -- strong downtrend. Any position should be small and sized for a total loss.
+
+All figures from the CoinGecko API (see per-token reports); scores are
+computed from those figures by the published rubric in app/scoring.py.
+
+Monitor check at 2026-12-03 21:09 UTC (scan #7, compared with scan #6):
+[ALERT:price_move] JTO price moved -0.19% since the previous scan ($0.209297 -> $0.208896).

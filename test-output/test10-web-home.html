@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Solana Token Due-Diligence Agent</title><style>
+:root { --bg:#0b0f14; --card:#141b24; --line:#26303d; --text:#e8eef4; --muted:#9db0c1;
+        --green:#2fbf71; --amber:#e8a33d; --red:#e05252; --blue:#4da3ff; }
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text);
+       margin: 0; padding: 2rem 1rem 3rem; }
+.wrap { max-width: 960px; margin: 0 auto; }
+a { color: var(--blue); }
+nav { display:flex; gap:1rem; margin-bottom:1.25rem; font-size:.95rem; }
+nav a { text-decoration:none; padding:.35rem .8rem; border:1px solid var(--line); border-radius:999px; }
+h1 { font-size: 1.55rem; margin: 0 0 .25rem; }
+.sub { color: var(--muted); margin: 0 0 1.25rem; }
+form.lookup { display:flex; gap:.5rem; margin: 1rem 0 1.5rem; }
+form.lookup input[type=text] { flex:1; padding:.65rem .8rem; font-size:1rem; border-radius:8px;
+  border:1px solid var(--line); background:var(--card); color:var(--text); }
+button { padding:.65rem 1.2rem; font-size:1rem; border-radius:8px; border:0; cursor:pointer;
+  background: var(--blue); color:#fff; font-weight:600; }
+button.secondary { background: var(--card); color: var(--text); border:1px solid var(--line); }
+.card { background: var(--card); border:1px solid var(--line); border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:1rem; }
+.hero { display:flex; gap:1.25rem; align-items:center; flex-wrap:wrap; }
+.score-badge { width:118px; height:118px; border-radius:50%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; flex:0 0 auto; border:6px solid var(--muted); }
+.score-badge .num { font-size:2.1rem; font-weight:800; line-height:1; }
+.score-badge .of { font-size:.75rem; color:var(--muted); }
+.score-strong { border-color: var(--green); } .score-mixed-positive { border-color:#7bc043; }
+.score-mixed { border-color: var(--amber); } .score-weak { border-color:#e07b39; }
+.score-avoid { border-color: var(--red); } .score-unscored { border-color: var(--muted); }
+.verdict { font-size:1.05rem; line-height:1.5; }
+.grade { color: var(--muted); font-size:.92rem; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.75rem; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:.8rem .9rem; }
+.stat .k { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+.stat .v { font-size:1.12rem; font-weight:700; margin-top:.2rem; word-break:break-word; }
+.flag { border-left:4px solid var(--muted); padding:.5rem .8rem; margin:.45rem 0; background:rgba(255,255,255,.03); border-radius:0 8px 8px 0; }
+.flag.high { border-color: var(--red); } .flag.medium { border-color: var(--amber); }
+.flag.low { border-color: var(--green); } .flag.info { border-color: var(--blue); }
+.flag .lvl { font-weight:700; font-size:.8rem; text-transform:uppercase; }
+table { width:100%; border-collapse:collapse; font-size:.95rem; }
+th, td { text-align:left; padding:.55rem .6rem; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-weight:600; font-size:.82rem; text-transform:uppercase; letter-spacing:.03em; }
+td.num, th.num { text-align:right; }
+.bar { height:8px; background:#222b36; border-radius:99px; overflow:hidden; min-width:70px; }
+.bar > div { height:100%; background: var(--blue); }
+.mono { font-family: ui-monospace, monospace; font-size:.85rem; word-break:break-all; }
+.muted { color: var(--muted); } .small { font-size:.88rem; }
+.error { background:#3a1d1d; border:1px solid var(--red); padding:1rem; border-radius:10px; }
+.alert { border-left:4px solid var(--amber); padding:.5rem .8rem; margin:.45rem 0; background:rgba(255,255,255,.03); border-radius:0 8px 8px 0; }
+h2 { font-size:1.15rem; margin:.2rem 0 .7rem; }
+ul.tight { margin:.3rem 0; padding-left:1.2rem; } ul.tight li { margin:.25rem 0; }
+</style></head><body><div class="wrap"><nav><a href="/">Token report</a><a href="/screener">Watchlist screener</a><a href="/api/screener">Screener JSON</a></nav><h1>Solana Token Due-Diligence Agent</h1><p class="sub">Paste a Solana mint address, a ticker or a CoinGecko coin id. The agent pulls live CoinGecko market and onchain Solana data, scores the token on a published rubric, flags the risks and gives a plain-language verdict. Every number is from the CoinGecko API — missing data is stated, never invented.</p><form class="lookup" method="post" action="/"><input type="text" name="token" placeholder="Solana mint address, ticker (BONK) or coin id (solana)" value="" required><button type="submit">Run due diligence</button></form></div></body></html>

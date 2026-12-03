@@ -1,0 +1,61 @@
+========================================================================
+TOKEN DUE-DILIGENCE REPORT -- Solana (SOL)
+Fetched: 2026-12-03 21:03 UTC | API mode: pro (API key)
+========================================================================
+
+## What this token is
+Name: Solana
+Symbol: SOL
+CoinGecko id: solana
+Solana mint: not reported by CoinGecko
+Categories: Smart Contract Platform, Solana Ecosystem, Layer 1 (L1), FTX Holdings, Multicoin Capital Portfolio, Proof of Stake (PoS), Alameda Research Portfolio, Andreessen Horowitz (a16z) Portfolio, GMCI Layer 1 Index, GMCI 30 Index, Delphi Ventures Portfolio, GMCI Index, Polychain Capital Portfolio, Made in USA, Coinbase 50 Index, CoinList Launchpad
+Homepage: https://solana.com/
+About: Solana is a high-performance Layer 1 blockchain designed for mass adoption by providing a fast, secure, and low-cost environment for decentralized applications. It distinguishes itself by scaling globally without the use of complex sharding or multiple layers, instead maintaining a single, unified ledger to avoid liquidity fragmentation. This architecture allows it to process thousands of transact...
+
+## Market snapshot (CoinGecko)
+Price: $68.28
+Market cap: $40,482,803,154.00 (rank: 7)
+Fully diluted valuation: $43,603,197,714.00
+24h volume: $8,828,343,066.00
+24h range: $62.61 - $71.68
+Circulating supply: 592,946,021
+Total supply: 638,650,009
+Max supply: not reported by CoinGecko
+Change: 24h -5.61% | 7d -4.14% | 30d -26.94%
+All-time high: $293.31 (-76.72% from ATH)
+
+## Liquidity & volume health
+24h volume / market cap: 21.81%
+Onchain (Solana) total pool reserves: not reported by CoinGecko
+Onchain (Solana) 24h volume: not reported by CoinGecko
+Onchain FDV: not reported by CoinGecko
+Top pools: not included in this run (see notes)
+
+## Price trend (30 days, computed from CoinGecko price history)
+Start: $93.46 -> End: $68.28 (-26.94%)
+Window high / low: $96.78 / $63.20
+Daily volatility (std dev of daily returns): 3.24%
+
+## Risk flags
+[LOW] Trading activity looks healthy: 24h volume is 21.81% of market cap.
+[LOW] Volatility is moderate: daily return standard deviation is 3.2% over 30d.
+[INFO] No Solana mint address is associated with this coin on CoinGecko.
+
+## Overall score (computed from the figures above)
+Score: 76/100 -- strong — established and liquid on reported data
+  - liquidity: 24/30 (no onchain reserves reported; 24h volume is 21.81% of market cap)
+  - standing: 25/25 (market cap $40,482,803,154)
+  - trend: 5/20 (30d price change -26.9% (computed from CoinGecko price history))
+  - stability: 12/15 (daily volatility 3.24% (computed from CoinGecko price history))
+  - activity: 10/10 (24h volume is 21.81% of market cap)
+
+## Verdict
+Solana (SOL) at $68.28. On the metrics CoinGecko reports, nothing stands out as a red flag; it screens as an established, liquid token. Still confirm pool depth on a Solana DEX before trading.
+
+## Sources
+CoinGecko API (pro (API key) mode), endpoints used:
+- GET /coins/{id}
+- GET /coins/markets?ids=
+- GET /coins/{id}/market_chart?days=30
+Every figure above comes from these API responses, or is a statistic
+computed from the returned price history (labelled as computed).

@@ -1,0 +1,6 @@
+[price_move] BONK price moved -7.00% since the previous scan ($100 -> $93).
+[new_risk_flag] BONK has a NEW risk flag: strong downtrend.
+[liquidity_drop] BONK onchain pool reserves fell 30.0% since the previous scan ($1,000,000 -> $700,000).
+[score_drop] BONK score moved -15 points (60 -> 45).
+PASS: all four expected alert kinds fired (price_move -7%, liquidity_drop -30%, score_drop -15, new_risk_flag).
+PASS: identical scans produce zero alerts.

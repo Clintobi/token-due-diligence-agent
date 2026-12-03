@@ -1,0 +1,16 @@
+Most recent 8 decision-log entries (newest first):
+  [2026-12-03 21:09:13 UTC] scan #6 (monitor) JTO: $0.209297, score 48 -- Jito (JTO) at $0.209297. Treat with caution: 1 high-severity flag(s) -- strong downtrend. Any position should be small and sized for a total loss.
+  [2026-12-03 21:09:13 UTC] scan #6 (monitor) WIF: $0.13376, score 59 -- dogwifhat (WIF) at $0.13376. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+  [2026-12-03 21:09:13 UTC] scan #6 (monitor) JUP: $0.227319, score 65 -- Jupiter (JUP) at $0.227319. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+  [2026-12-03 21:09:13 UTC] scan #6 (monitor) BONK: $2.03e-06, score 57 -- Bonk (BONK) at $0.00000203. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+  [2026-12-03 21:09:13 UTC] scan #6 (monitor) SOL: $68.06, score 76 -- Solana (SOL) at $68.06. On the metrics CoinGecko reports, nothing stands out as a red flag; it screens as an established, liquid token. Still confirm pool depth on a Solana DEX before trading.
+  [2026-12-03 21:09:04 UTC] scan #5 (check) JTO: $0.209297, score 48 -- Jito (JTO) at $0.209297. Treat with caution: 1 high-severity flag(s) -- strong downtrend. Any position should be small and sized for a total loss.
+  [2026-12-03 21:09:04 UTC] scan #5 (check) WIF: $0.13376, score 59 -- dogwifhat (WIF) at $0.13376. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+  [2026-12-03 21:09:04 UTC] scan #5 (check) JUP: $0.227319, score 65 -- Jupiter (JUP) at $0.227319. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+
+Most recent 5 alerts:
+  [2026-12-03 21:09:04 UTC] [price_move] JTO price moved -0.79% since the previous scan ($0.210963 -> $0.209297).
+  [2026-12-03 21:09:04 UTC] [price_move] BONK price moved -0.98% since the previous scan ($2.05e-06 -> $2.03e-06).
+  [2026-12-03 21:09:04 UTC] [price_move] WIF price moved -0.59% since the previous scan ($0.13455 -> $0.13376).
+  [2026-12-03 21:09:04 UTC] [price_move] JUP price moved -0.37% since the previous scan ($0.22817 -> $0.227319).
+  [2026-12-03 21:09:04 UTC] [price_move] SOL price moved -0.26% since the previous scan ($68.24 -> $68.06).

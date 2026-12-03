@@ -1,0 +1,24 @@
+====================================================================================================
+WATCHLIST SCREENER -- scanned 2026-12-03 21:05 UTC | API mode: pro (API key)
+Decision log: scan #2 saved to data/agent.db
+====================================================================================================
+ #  Token                                 Price         Mkt cap      30d  Volat.  Score  Grade
+----------------------------------------------------------------------------------------------------
+ 1  Solana (SOL)                         $68.24 $40,491,589,274   -27.0%    3.2%     76  strong
+ 2  Jupiter (JUP)                         $0.23    $757,799,991    -8.3%    5.1%     65  mixed-positive
+ 3  dogwifhat (WIF)                       $0.13    $134,534,062   -22.2%    4.4%     59  mixed-positive
+ 4  Bonk (BONK)                     $0.00000205    $180,165,074   -27.6%    4.7%     57  mixed-positive
+ 5  Jito (JTO)                            $0.21    $116,284,517   -39.6%    5.1%     48  mixed
+
+Verdicts:
+- SOL: Solana (SOL) at $68.24. On the metrics CoinGecko reports, nothing stands out as a red flag; it screens as an established, liquid token. Still confirm pool depth on a Solana DEX before trading.
+- JUP: Jupiter (JUP) at $0.22817. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+- WIF: dogwifhat (WIF) at $0.13455. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+- BONK: Bonk (BONK) at $0.00000205. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+- JTO: Jito (JTO) at $0.210963. Treat with caution: 1 high-severity flag(s) -- strong downtrend. Any position should be small and sized for a total loss.
+
+All figures from the CoinGecko API (see per-token reports); scores are
+computed from those figures by the published rubric in app/scoring.py.
+
+Monitor check at 2026-12-03 21:05 UTC (scan #2, compared with scan #1):
+No material changes detected under the current thresholds.

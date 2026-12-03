@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Solana Token Due-Diligence Agent</title><style>
+:root { --bg:#0b0f14; --card:#141b24; --line:#26303d; --text:#e8eef4; --muted:#9db0c1;
+        --green:#2fbf71; --amber:#e8a33d; --red:#e05252; --blue:#4da3ff; }
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text);
+       margin: 0; padding: 2rem 1rem 3rem; }
+.wrap { max-width: 960px; margin: 0 auto; }
+a { color: var(--blue); }
+nav { display:flex; gap:1rem; margin-bottom:1.25rem; font-size:.95rem; }
+nav a { text-decoration:none; padding:.35rem .8rem; border:1px solid var(--line); border-radius:999px; }
+h1 { font-size: 1.55rem; margin: 0 0 .25rem; }
+.sub { color: var(--muted); margin: 0 0 1.25rem; }
+form.lookup { display:flex; gap:.5rem; margin: 1rem 0 1.5rem; }
+form.lookup input[type=text] { flex:1; padding:.65rem .8rem; font-size:1rem; border-radius:8px;
+  border:1px solid var(--line); background:var(--card); color:var(--text); }
+button { padding:.65rem 1.2rem; font-size:1rem; border-radius:8px; border:0; cursor:pointer;
+  background: var(--blue); color:#fff; font-weight:600; }
+button.secondary { background: var(--card); color: var(--text); border:1px solid var(--line); }
+.card { background: var(--card); border:1px solid var(--line); border-radius:12px; padding:1.1rem 1.25rem; margin-bottom:1rem; }
+.hero { display:flex; gap:1.25rem; align-items:center; flex-wrap:wrap; }
+.score-badge { width:118px; height:118px; border-radius:50%; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; flex:0 0 auto; border:6px solid var(--muted); }
+.score-badge .num { font-size:2.1rem; font-weight:800; line-height:1; }
+.score-badge .of { font-size:.75rem; color:var(--muted); }
+.score-strong { border-color: var(--green); } .score-mixed-positive { border-color:#7bc043; }
+.score-mixed { border-color: var(--amber); } .score-weak { border-color:#e07b39; }
+.score-avoid { border-color: var(--red); } .score-unscored { border-color: var(--muted); }
+.verdict { font-size:1.05rem; line-height:1.5; }
+.grade { color: var(--muted); font-size:.92rem; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.75rem; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:.8rem .9rem; }
+.stat .k { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+.stat .v { font-size:1.12rem; font-weight:700; margin-top:.2rem; word-break:break-word; }
+.flag { border-left:4px solid var(--muted); padding:.5rem .8rem; margin:.45rem 0; background:rgba(255,255,255,.03); border-radius:0 8px 8px 0; }
+.flag.high { border-color: var(--red); } .flag.medium { border-color: var(--amber); }
+.flag.low { border-color: var(--green); } .flag.info { border-color: var(--blue); }
+.flag .lvl { font-weight:700; font-size:.8rem; text-transform:uppercase; }
+table { width:100%; border-collapse:collapse; font-size:.95rem; }
+th, td { text-align:left; padding:.55rem .6rem; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-weight:600; font-size:.82rem; text-transform:uppercase; letter-spacing:.03em; }
+td.num, th.num { text-align:right; }
+.bar { height:8px; background:#222b36; border-radius:99px; overflow:hidden; min-width:70px; }
+.bar > div { height:100%; background: var(--blue); }
+.mono { font-family: ui-monospace, monospace; font-size:.85rem; word-break:break-all; }
+.muted { color: var(--muted); } .small { font-size:.88rem; }
+.error { background:#3a1d1d; border:1px solid var(--red); padding:1rem; border-radius:10px; }
+.alert { border-left:4px solid var(--amber); padding:.5rem .8rem; margin:.45rem 0; background:rgba(255,255,255,.03); border-radius:0 8px 8px 0; }
+h2 { font-size:1.15rem; margin:.2rem 0 .7rem; }
+ul.tight { margin:.3rem 0; padding-left:1.2rem; } ul.tight li { margin:.25rem 0; }
+</style></head><body><div class="wrap"><nav><a href="/">Token report</a><a href="/screener">Watchlist screener</a><a href="/api/screener">Screener JSON</a></nav><h1>Solana Token Due-Diligence Agent</h1><p class="sub">Paste a Solana mint address, a ticker or a CoinGecko coin id. The agent pulls live CoinGecko market and onchain Solana data, scores the token on a published rubric, flags the risks and gives a plain-language verdict. Every number is from the CoinGecko API — missing data is stated, never invented.</p><form class="lookup" method="post" action="/"><input type="text" name="token" placeholder="Solana mint address, ticker (BONK) or coin id (solana)" value="BONK" required><button type="submit">Run due diligence</button></form><div class="card hero"><div class="score-badge score-mixed-positive"><div class="num">57</div><div class="of">score / 100</div></div><div style="flex:1;min-width:260px"><h1>Bonk (BONK)</h1><div class="verdict">Bonk (BONK) at $0.00000203. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.</div><div class="grade">Grade: mixed-positive — broadly sound, some flags to weigh<br>Fetched 2026-12-03 21:07 UTC · API mode: pro (API key)</div></div></div><div class="stats"><div class="stat"><div class="k">Price</div><div class="v">$0.00000203</div></div><div class="stat"><div class="k">Market cap</div><div class="v">$179,258,639.00 (rank 163)</div></div><div class="stat"><div class="k">24h volume</div><div class="v">$33,961,011.00</div></div><div class="stat"><div class="k">Vol / mkt cap</div><div class="v">18.95%</div></div><div class="stat"><div class="k">FDV</div><div class="v">$179,258,639.00</div></div><div class="stat"><div class="k">24h change</div><div class="v">-5.10%</div></div><div class="stat"><div class="k">30d change (computed)</div><div class="v">-27.96%</div></div><div class="stat"><div class="k">Daily volatility (computed)</div><div class="v">4.70%</div></div><div class="stat"><div class="k">Onchain reserves (Solana)</div><div class="v">$1,366,328.33</div></div><div class="stat"><div class="k">Onchain 24h volume</div><div class="v">$1,085,748.79</div></div><div class="stat"><div class="k">Distance from ATH</div><div class="v">-96.51%</div></div><div class="stat"><div class="k">Circulating supply</div><div class="v">87,994,263,609,160</div></div></div><div class="card"><h2>Risk flags</h2><div class="flag low"><span class="lvl">low</span> — Trading activity looks healthy: 24h volume is 18.95% of market cap.</div><div class="flag low"><span class="lvl">low</span> — Onchain liquidity is substantial: $1,366,328 in Solana pool reserves.</div><div class="flag medium"><span class="lvl">medium</span> — Elevated volatility: daily return standard deviation is 4.7% over 30d.</div><div class="flag medium"><span class="lvl">medium</span> — Price is 96.5% below its all-time high.</div></div><div class="card"><h2>Top Solana liquidity pools (CoinGecko onchain)</h2><table><tr><th>Pool</th><th class="num">Reserves</th><th class="num">24h volume</th></tr><tr><td>Bonk / SOL</td><td class="num">$202,388.61</td><td class="num">$331,212.70</td></tr><tr><td>Bonk / USDC</td><td class="num">$190,068.55</td><td class="num">$512,128.38</td></tr><tr><td>Bonk / SOL</td><td class="num">$89,278.33</td><td class="num">$1,182.91</td></tr></table></div><div class="card"><h2>How the score is built</h2><table><tr><th>Component</th><th class="num">Points</th><th>Basis (from CoinGecko data)</th></tr><tr><td>liquidity</td><td class="num">24 / 30</td><td>Solana onchain pool reserves $1,366,328 (CoinGecko onchain)</td></tr><tr><td>standing</td><td class="num">11 / 25</td><td>market cap $179,258,639</td></tr><tr><td>trend</td><td class="num">5 / 20</td><td>30d price change -28.0% (computed from CoinGecko price history)</td></tr><tr><td>stability</td><td class="num">9 / 15</td><td>daily volatility 4.70% (computed from CoinGecko price history)</td></tr><tr><td>activity</td><td class="num">8 / 10</td><td>24h volume is 18.95% of market cap</td></tr></table></div><div class="card"><h2>What this token is</h2><div>Solana mint: <span class="mono">DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</span></div><div>CoinGecko id: <span class="mono">bonk</span></div><div>Categories: BNB Chain Ecosystem, Solana Ecosystem, Polygon Ecosystem, Meme, Arbitrum Ecosystem, Ethereum Ecosystem, Aptos Ecosystem, Dog-Themed, Solana Meme, Neon Ecosystem, GMCI Meme Index, GMCI Index, Made in USA, Unichain Ecosystem, Coinbase 50 Index, 4chan-Themed</div><div>Homepage: <a href="https://www.bonkcoin.com/">https://www.bonkcoin.com/</a></div><p class="small">Bonk is a dog-themed memecoin on the Solana blockchain, launched on Christmas Day 2022 to revitalize the Solana community following the FTX collapse. Created by an anonymous team of 22 Solana developers and builders, Bonk distributed 50% of its total 100 trillion token supply via airdrop to community members including NFT collectors, developers, and artists. 
+
+The project positions itself as &quot;the ...</p></div><div class="card"><h2>Sources</h2><p class="small muted">Every figure above comes from these CoinGecko API calls (pro (API key) mode), or is a statistic computed from the returned price history (labelled computed). Missing fields are stated, never invented.</p><ul class="tight"><li class="mono">GET /coins/{id}</li><li class="mono">GET /coins/markets?ids=</li><li class="mono">GET /coins/{id}/market_chart?days=30</li><li class="mono">GET /onchain/networks/solana/tokens/{address}</li><li class="mono">GET /onchain/networks/solana/tokens/{address}/pools</li></ul></div></div></body></html>
