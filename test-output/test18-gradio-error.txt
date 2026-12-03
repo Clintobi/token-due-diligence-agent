@@ -1,0 +1,2 @@
+run_report('zzz-no-such-token-qqq', public client) returned (no exception):
+Could not complete that lookup. No coin found on CoinGecko for &#x27;zzz-no-such-token-qqq&#x27;.

@@ -1,0 +1,23 @@
+Test 18 - Gradio function layer, BONK report (PUBLIC CoinGecko API, no key)
+==========================================================================
+Driver: /tmp/test_gradio.py called gradio_app.run_report("bonk",
+client=CoinGeckoClient(api_key="")) -- api_key="" forces public mode even
+though a local .env exists, proving Space (no-key) behaviour. The .env key
+was never read, used or copied.
+
+Client mode confirmed: public (no API key, reduced rate)
+Rendered HTML: 8,624 chars (full file: test18-gradio-report-bonk.html)
+
+Key figures from the rendered report:
+- Token: Bonk (BONK), price $0.00000208
+- Score: 52 / 100 -- grade "mixed - speculative, material flags present"
+- Verdict: "Bonk (BONK) at $0.00000208. Speculative but not alarming on the
+  data reported: 2 medium flag(s) to weigh before buying..."
+- Market cap: $182,811,048 (rank 161)
+- 24h volume: $35,116,831 (19.21% of market cap -> 'healthy' low flag)
+- Daily volatility (computed): 4.66% -> medium flag (elevated volatility)
+- Distance from ATH: -96.44%
+- Circulating supply: 87,994,263,609,160
+- Onchain pool detail: NOT reported -- the report itself notes "Onchain pool
+  detail requires a CoinGecko API key (HTTP 401 in public mode)", exactly
+  the graceful degradation the Space will show.
