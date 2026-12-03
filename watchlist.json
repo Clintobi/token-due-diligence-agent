@@ -1,0 +1,1 @@
+{"name":"Solana watchlist — default","note":"Tokens the agent screens and monitors. Entries are CoinGecko coin ids; a Solana mint address also works. Edit freely, or pass --watchlist <file> with the same shape.","tokens":["solana","bonk","jupiter-exchange-solana","dogwifcoin","jito-governance-token"]}

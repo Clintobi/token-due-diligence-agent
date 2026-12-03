@@ -1,16 +1,23 @@
 # Token Due-Diligence Agent — Solana
 
-A due-diligence agent for Solana tokens, built for the **CoinGecko "Long Tail"
-hackathon** (Superteam Earn, **AI Agents track**). Submission deadline:
-**15 Dec 2026, 23:59 UTC**.
+An **agent** that watches Solana tokens for you, built for the **CoinGecko
+"Long Tail" hackathon** (Superteam Earn, **AI Agents track**). Submission
+deadline: **15 Dec 2026, 23:59 UTC**.
 
-Paste a Solana token mint address — or a ticker / CoinGecko coin id — and the
-agent researches the token live on the CoinGecko API and produces a structured
-due-diligence report with a plain-language verdict.
+It does three things, continuously if you let it:
 
-## What it does
+1. **Deep-dives any Solana token** — mint address, ticker or CoinGecko coin
+   id — into a structured due-diligence report with an overall score, risk
+   flags and a plain-language verdict.
+2. **Screens a whole watchlist in one run** — scores and ranks every token,
+   and writes the scan to a persistent **decision log**, so every verdict
+   the agent has ever given is auditable, with the figures behind it.
+3. **Monitors the watchlist for change** — re-checks on an interval (or as a
+   one-shot "what changed since last scan?" command) and raises alerts for
+   price moves, new or cleared risk flags, onchain liquidity drops and
+   score swings.
 
-For any Solana token, the agent reports:
+## What a report contains
 
 - **What the token is** — name, symbol, CoinGecko id, Solana mint address,
   categories, homepage, and CoinGecko's own description.
@@ -19,7 +26,7 @@ For any Solana token, the agent reports:
   price change, all-time high and distance from it.
 - **Liquidity & volume health** — 24h volume / market-cap ratio, plus
   onchain Solana data: total pool reserves, onchain 24h volume, onchain FDV,
-  and the top liquidity pool (pool detail needs an API key — see Limitations).
+  and the token's top liquidity pools by reserve.
 - **Price trend** — 30-day change, window high/low, and daily volatility
   (standard deviation of daily returns), computed from CoinGecko price
   history and labelled as computed.
@@ -27,11 +34,15 @@ For any Solana token, the agent reports:
   micro/small market cap, FDV-vs-market-cap unlock overhang, thin trading,
   thin onchain liquidity, high volatility, strong downtrend, sharp run-up,
   deep drawdown from ATH.
-- **Verdict** — a short plain-language summary driven by the flags.
+- **Overall score (0–100) and verdict** — the score is a transparent roll-up
+  of the reported figures (liquidity 30, standing 25, trend 20, stability
+  15, activity 10; see `app/scoring.py`). Every component prints its basis,
+  and if CoinGecko reports no data for a component, the total is rescaled
+  over the components that could be scored — the score is never a black box.
 
-**Grounding rule:** every number in the report comes from a CoinGecko API
+**Grounding rule:** every number in every output comes from a CoinGecko API
 response, or is a statistic computed from API-returned price history (and is
-labelled "computed"). If CoinGecko does not report a field, the report says
+labelled "computed"). If CoinGecko does not report a field, the output says
 "not reported by CoinGecko" — values are never invented.
 
 ## How the CoinGecko API is used
@@ -44,7 +55,14 @@ labelled "computed"). If CoinGecko does not report a field, the report says
 | `GET /coins/markets?ids=` | Cross-check market row (price, market cap, volume, rank) |
 | `GET /coins/{id}/market_chart?days=30` | 30-day price history for trend and volatility |
 | `GET /onchain/networks/solana/tokens/{address}` | Solana onchain token data: pool reserves, onchain volume, FDV, supply |
-| `GET /onchain/networks/solana/tokens/{address}/top_pools` | Top liquidity pool for the token (requires an API key) |
+| `GET /onchain/networks/solana/tokens/{address}/pools` | Top liquidity pools by token contract address (requires an API key) |
+
+> Endpoint note: CoinGecko's docs list the pools endpoint as
+> `.../tokens/{token_address}/pools` ("Top pools by token contract
+> address"). There is **no** `.../top_pools` path — `top_pools` is only an
+> `include` parameter on the token endpoint, and the `/top_pools` path
+> returns 404 even with a valid key (verified in live testing, see
+> TESTING.md). This project calls the documented `/pools` path.
 
 ## How Solana is used
 
@@ -53,8 +71,9 @@ Solana is the chain this agent works on, not a checkbox:
 - Input can be a **Solana SPL mint address**; the agent resolves it through
   CoinGecko's Solana contract endpoint and pulls the token's **onchain data
   from CoinGecko's Solana network endpoints** (`/onchain/networks/solana/...`).
-- Liquidity health is judged on **Solana DEX pool reserves and onchain
-  volume**, not just centralised-exchange volume.
+- Liquidity health and the monitor's liquidity alerts are judged on
+  **Solana DEX pool reserves and onchain volume**, not just
+  centralised-exchange volume.
 - For ticker/id lookups, the agent reads the coin's Solana mint from its
   CoinGecko platform list and enriches the report with the same onchain data.
 
@@ -67,13 +86,13 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-### Without an API key (public API, reduced rate)
+### API key
 
-Nothing to configure. The app calls `https://api.coingecko.com/api/v3` with
-no key. Most endpoints work; onchain pool detail returns 401 and the report
-says so (see Limitations).
+Without a key the app calls the public API (`https://api.coingecko.com/api/v3`)
+at a reduced rate; the onchain pools endpoint answers 401 and reports say so.
 
-### With an API key (Pro API)
+With a key (e.g. the hackathon Analyst key), the client switches to the Pro
+API automatically:
 
 ```bash
 cp .env.example .env   # then put your key in .env
@@ -81,10 +100,10 @@ cp .env.example .env   # then put your key in .env
 ```
 
 The client reads `COINGECKO_API_KEY` from the environment (or a local `.env`)
-and switches to `https://pro-api.coingecko.com/api/v3`, sending the header
+and uses `https://pro-api.coingecko.com/api/v3` with the header
 `x-cg-pro-api-key`. **Never commit a real key** — `.env` is git-ignored.
 
-### CLI
+### Single-token report (CLI)
 
 ```bash
 .venv/bin/python -m app.cli solana
@@ -94,50 +113,114 @@ and switches to `https://pro-api.coingecko.com/api/v3`, sending the header
 .venv/bin/python -m app.cli solana --days 7      # shorter trend window
 ```
 
+Reports are written to the decision log by default (`--no-log` skips that).
+
+### Watchlist screener
+
+The watchlist lives in `watchlist.json` (default: SOL, BONK, JUP, WIF, JTO —
+CoinGecko ids; mint addresses also work). One run screens them all:
+
+```bash
+.venv/bin/python -m app.cli scan                      # ranked table + verdicts
+.venv/bin/python -m app.cli scan --watchlist mine.json
+.venv/bin/python -m app.cli scan --json
+```
+
+Every scan is saved to the decision log (`data/agent.db`, git-ignored).
+
+### Monitor
+
+```bash
+# One-shot: scan now, diff against the previous logged scan, print alerts.
+# This is the demo-friendly mode — no waiting.
+.venv/bin/python -m app.cli check
+.venv/bin/python -m app.cli check --price-threshold 2 --liquidity-drop 10 --score-threshold 5
+
+# Loop: repeat the check on an interval (Ctrl-C to stop).
+.venv/bin/python -m app.cli monitor --interval 300
+.venv/bin/python -m app.cli monitor --interval 600 --iterations 12
+```
+
+Alerts fire on: price move ≥ threshold % (default 5), a new or cleared
+medium/high risk flag, onchain reserves down ≥ threshold % (default 20),
+score move ≥ threshold points (default 10). Alerts are stored in the
+decision log alongside the scans. If a figure is missing in either scan,
+that check is skipped for that token rather than guessed.
+
+### Decision log
+
+```bash
+.venv/bin/python -m app.cli history            # recent entries + alerts
+.venv/bin/python -m app.cli history --limit 50
+```
+
+The log is a SQLite database at `data/agent.db` with three tables —
+`scans`, `entries` (timestamp, key figures, score, verdict, flags per
+token) and `alerts` — so the agent's track record can be audited after the
+fact.
+
 ### Web UI
 
 ```bash
 .venv/bin/python -m app.web    # http://127.0.0.1:5000
+# or: gunicorn app.web:app
 ```
 
-- `GET /` — form + rendered report (`?token=` also works)
-- `POST /` — form submit
-- `GET /api/report?token=BONK` — JSON report
-- `GET /health` — status + API mode
+- `GET /` — lookup form + styled report: score badge and verdict up top,
+  stat cards, risk flags, the top Solana pools table, and the score
+  breakdown so the number is auditable.
+- `GET /screener` — the ranked watchlist from the latest logged scan, plus
+  recent decision-log entries and monitor alerts.
+- `POST /screener/run` — run a fresh scan from the browser.
+- `GET /api/report?token=BONK` — JSON report.
+- `GET /api/screener` — latest watchlist scan as JSON.
+- `POST /api/screener/run` — run a scan, get it as JSON.
+- `GET /api/history` — decision-log entries + alerts as JSON.
+- `GET /health` — status + API mode.
 
 ## Limitations (found in live testing — see TESTING.md)
 
-- **Onchain pool detail needs a key.** `.../top_pools` returns HTTP 401 on
+- **Onchain pool data needs a key.** The pools endpoint returns HTTP 401 on
   the public API; the report states this instead of guessing pool numbers.
-- **Onchain token data is inconsistent without a key.** The wrapped-SOL mint
-  returned full onchain data publicly; BONK's mint returned 401. With an
-  Analyst/Pro key both work. Either way, failures surface as explicit notes.
+  With the Analyst key it returns full pool data (verified).
 - **Public rate limits** are low; the client backs off and retries on 429.
+- **CoinGecko caches coin data for a few minutes**, so two monitor checks
+  run back-to-back may see identical figures and (correctly) raise no
+  alerts. Space checks out, or lower the thresholds for a demo.
 - Native SOL has no mint in its CoinGecko platform list, so a `solana` id
-  lookup reports onchain fields as "not reported" — use the wrapped SOL mint
-  address to see the full onchain path.
+  lookup reports onchain fields as "not reported" — use the wrapped SOL
+  mint address to see the full onchain path.
 
 ## Project layout
 
 ```
-app/client.py   CoinGecko API client (key handling, retries)
-app/agent.py    Resolution, data assembly, risk flags, verdict
-app/render.py   Text/Markdown rendering of the report
-app/cli.py      CLI entry point
-app/web.py      Flask web UI + JSON API
-test-output/    Captured live test runs (see TESTING.md)
+app/client.py       CoinGecko API client (key handling, retries)
+app/agent.py        Single-token resolution, data assembly, risk flags, verdict
+app/scoring.py      Transparent 0-100 score rubric over the report figures
+app/screener.py     Watchlist scans: run all reports, rank, persist
+app/monitor.py      Diff between scans -> alerts; one-shot check + loop
+app/store.py        SQLite decision log (data/agent.db)
+app/watchlist.py    Watchlist loading
+app/render.py       Text/Markdown rendering of a report
+app/render_html.py  HTML rendering (report page, screener page)
+app/cli.py          CLI entry point (report / scan / check / monitor / history)
+app/web.py          Flask web UI + JSON API
+watchlist.json      Default watchlist (SOL, BONK, JUP, WIF, JTO)
+test-output/        Captured live test runs (see TESTING.md)
+data/               Decision log database (git-ignored, created at runtime)
 ```
 
 ## Hackathon submission fields (draft)
 
 - **Project name:** Token Due-Diligence Agent for Solana
-- **Pitch:** An AI-style research agent that takes any Solana token — by mint
-  address or ticker — and returns a grounded due-diligence report in seconds:
-  market snapshot, liquidity and volume health from CoinGecko's onchain
-  Solana data, 30-day trend and volatility, explicit risk flags, and a
-  plain-language verdict. Every figure comes from the CoinGecko API; anything
-  CoinGecko doesn't report is stated, never invented — so traders can screen
-  the long tail of Solana tokens without trusting a black box.
+- **Pitch:** An agent that watches the long tail of Solana tokens so you
+  don't have to: it deep-dives any token by mint address or ticker into a
+  scored due-diligence report, screens a whole watchlist in one ranked
+  pass, logs every verdict with the figures behind it, and keeps
+  monitoring — alerting when price, risk flags, onchain liquidity or score
+  move materially. Every figure comes from the CoinGecko API; anything
+  CoinGecko doesn't report is stated, never invented — so traders can
+  screen Solana's long tail without trusting a black box.
 - **Role of the CoinGecko API:** CoinGecko is the agent's only data source:
   market data and price history via `/coins`, `/coins/markets` and
   `market_chart`; mint-to-coin resolution via `/coins/solana/contract`; and
