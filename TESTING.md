@@ -194,6 +194,34 @@ Flask dev server, all routes HTTP 200:
 - `GET /api/history` → 200, decision-log entries + alerts as JSON.
   Output: `test-output/test15-web-api-history.json`
 
+## Test 18 — Gradio front-end for the Hugging Face Space (public API, no key)
+
+`gradio_app.py` wraps the same `app/` modules for a free HF Gradio Space
+(Hugging Face now charges for Docker Spaces). Tested with **gradio 5.50.0**
+(installed into the project `.venv` from `requirements-space.txt`,
+Python 3.12). The local `.env` key was deliberately NOT used: the test
+client was built as `CoinGeckoClient(api_key="")`, which forces public
+mode, and the headless server was launched with `COINGECKO_API_KEY=""`.
+
+- Function layer, `run_report("bonk", public client)` → 8,624 chars of
+  rendered HTML (reusing `app.render_html.render_report_html`): **BONK
+  $0.00000208, score 52/100, grade "mixed"**, market cap $182,811,048
+  (rank 161), 24h volume $35,116,831, computed daily volatility 4.66%.
+  Onchain pool detail degraded exactly as designed — the report itself
+  notes it requires an API key (HTTP 401 in public mode).
+  Outputs: `test-output/test18-gradio-report-bonk.txt` (summary) and
+  `test-output/test18-gradio-report-bonk.html` (full render).
+- Error path, `run_report("zzz-no-such-token-qqq", ...)` → no exception;
+  the UI message is "Could not complete that lookup. No coin found on
+  CoinGecko for 'zzz-no-such-token-qqq'."
+  Output: `test-output/test18-gradio-error.txt`.
+- Headless launch: `python gradio_app.py` on port 7861 →
+  `GET /` **HTTP 200**, 14,982 bytes, page carries the app title.
+  Output: `test-output/test18-gradio-page.txt`.
+- Local quirk (not a Space issue): this sandbox's `no_proxy` env contains
+  bracketed IPv6 entries that crash httpx at gradio import; tests ran with
+  `no_proxy="localhost,127.0.0.1"`. HF Spaces have no such env.
+
 ## Design note — "latest scan" semantics
 
 Single-token reports from the web UI/CLI are logged with kind `report`;

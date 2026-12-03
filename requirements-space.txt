@@ -1,0 +1,4 @@
+# Hugging Face Space (Gradio) requirements — the Flask UI is NOT used here.
+# gradio 5.50.0 was installed and tested locally on Python 3.12 (see TESTING.md, Test 18).
+gradio>=5,<6
+requests>=2.31
