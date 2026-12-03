@@ -9,6 +9,7 @@ becomes an error row in the table -- it is never silently dropped.
 
 from __future__ import annotations
 
+import time
 from datetime import datetime, timezone
 
 from . import store
@@ -27,7 +28,12 @@ class Screener:
         tokens = tokens if tokens is not None else load_watchlist()
         reports: list[dict] = []
         errors: list[dict] = []
-        for token in tokens:
+        for i, token in enumerate(tokens):
+            if i and not self.client.api_key:
+                # Public API is tightly rate-limited; pace the scan so one
+                # token's burst does not starve the next (observed live:
+                # WIF failing mid-scan on the public Space).
+                time.sleep(7)
             try:
                 reports.append(self.agent.build_report(token))
             except (ApiError, ValueError) as exc:

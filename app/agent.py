@@ -90,16 +90,25 @@ class DueDiligenceAgent:
         else:
             # Ticker / id: try the id directly, then fall back to search.
             candidate = query.lower()
+            direct_error: ApiError | None = None
             try:
                 self._track("GET /coins/{id}")
                 coin_detail = self.client.coin(candidate)
                 coin_id = coin_detail.get("id")
-            except ApiError:
+            except ApiError as exc:
                 coin_detail = None
+                direct_error = exc
             if not coin_id:
                 self._track("GET /search?query=")
                 results = self.client.search(query).get("coins", [])
                 if not results:
+                    if direct_error is not None and direct_error.status != 404:
+                        raise ValueError(
+                            f"CoinGecko could not resolve '{query}' right now "
+                            f"(API error {direct_error.status} on the direct "
+                            "lookup — likely the public rate limit). "
+                            "Please try again in a minute."
+                        )
                     raise ValueError(f"No coin found on CoinGecko for '{query}'.")
                 exact = [c for c in results if c.get("symbol", "").lower() == candidate]
                 chosen = exact[0] if exact else results[0]

@@ -70,7 +70,16 @@ class CoinGeckoClient:
         url = self.base_url + path
         last_error: ApiError | None = None
         for attempt in range(retries + 1):
-            resp = self.session.get(url, params=params or {}, timeout=self.timeout)
+            try:
+                resp = self.session.get(url, params=params or {}, timeout=self.timeout)
+            except requests.RequestException as exc:
+                # Network-level failure (DNS, proxy, dropped connection):
+                # surface it as an ApiError so callers that catch ApiError
+                # (screener, monitor, web layer) degrade instead of crashing.
+                if attempt < retries:
+                    time.sleep(5 * (attempt + 1))
+                    continue
+                raise ApiError(0, f"Network error reaching CoinGecko: {exc}", path) from exc
             if resp.status_code == 200:
                 return resp.json()
             message = ""
