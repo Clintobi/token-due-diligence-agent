@@ -53,8 +53,9 @@ statistic computed from API-returned price history (labelled *computed*). If
 CoinGecko does not report a field, the output says so — values are never
 invented.
 
-> ⚠️ This hosted demo runs on CoinGecko's **public API (no key)**, so some
-> onchain fields — pool-level liquidity in particular — may be limited.
+> This hosted demo runs on the CoinGecko API with the hackathon **Analyst
+> key**, so the full onchain dataset — pool-level liquidity included — is
+> live. Each report shows its fetch time and API mode.
 > Built for the CoinGecko "Long Tail" hackathon (Superteam Earn, AI Agents
 > track). Source: https://github.com/Clintobi/token-due-diligence-agent
 """
@@ -188,7 +189,7 @@ def build_ui() -> gr.Blocks:
                 gr.Markdown(
                     "Paste a **ticker** (BONK), a **CoinGecko coin id** (solana) "
                     "or a **Solana mint address**. A full report takes "
-                    "~1–3 minutes on the public API (rate-limited)."
+                    "~1–2 minutes."
                 )
                 token_in = gr.Textbox(
                     label="Token",
@@ -202,9 +203,7 @@ def build_ui() -> gr.Blocks:
                 gr.Markdown(
                     "One run screens every token on the watchlist "
                     "(`watchlist.json`: SOL, BONK, JUP, WIF, JTO), scores and "
-                    "ranks them, and logs the scan. Expect ~3–6 minutes on "
-                    "the public API — tokens are paced to respect its rate "
-                    "limit."
+                    "ranks them, and logs the scan. Expect ~2 minutes."
                 )
                 scan_btn = gr.Button("Run watchlist scan", variant="primary")
                 scan_out = gr.Markdown(label="Screener results")
