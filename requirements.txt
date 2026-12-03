@@ -1,4 +1,3 @@
 flask>=3.0
 requests>=2.31
-# optional, for serving the web UI beyond the dev server:
-# gunicorn>=21.0
+gunicorn>=21.0
