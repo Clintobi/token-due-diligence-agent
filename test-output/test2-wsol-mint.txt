@@ -1,0 +1,57 @@
+========================================================================
+TOKEN DUE-DILIGENCE REPORT -- Wrapped SOL (WSOL)
+Fetched: 2026-12-03 20:21 UTC | API mode: public (no API key, reduced rate)
+========================================================================
+
+## What this token is
+Name: Wrapped SOL
+Symbol: WSOL
+CoinGecko id: wrapped-solana
+Solana mint: So11111111111111111111111111111111111111112
+Categories: Crypto-Backed Tokens, Wrapped-Tokens, Solana Ecosystem
+Homepage: https://solana.com/
+
+## Market snapshot (CoinGecko)
+Price: $67.87
+Market cap: $941,135,247.00 (rank: not reported by CoinGecko)
+Fully diluted valuation: $941,135,247.00
+24h volume: $630,253,763.00
+24h range: $62.61 - $72.46
+Circulating supply: 1.38644e+07
+Total supply: 1.38644e+07
+Max supply: not reported by CoinGecko
+Change: 24h -6.50% | 7d -4.67% | 30d -27.15%
+All-time high: $290.30 (-76.62% from ATH)
+
+## Liquidity & volume health
+24h volume / market cap: 66.97%
+Onchain (Solana) total pool reserves: $16,085,834,018.27
+Onchain (Solana) 24h volume: $2,760,044,292.54
+Onchain FDV: $946,990,225.51
+Top pool: not included in this run (see notes)
+
+## Price trend (30 days, computed from CoinGecko price history)
+Start: $93.36 -> End: $67.87 (-27.30%)
+Window high / low: $96.76 / $63.18
+Daily volatility (std dev of daily returns): 3.28%
+
+## Risk flags
+[LOW] Trading activity looks healthy: 24h volume is 66.97% of market cap.
+[LOW] Onchain liquidity is substantial: $16,085,834,018 in Solana pool reserves.
+[LOW] Volatility is moderate: daily return standard deviation is 3.3% over 30d.
+
+## Verdict
+Wrapped SOL (WSOL) at $67.87. On the metrics CoinGecko reports, nothing stands out as a red flag; it screens as an established, liquid token. Still confirm pool depth on a Solana DEX before trading.
+
+## Notes & data gaps
+- Onchain pool detail requires a CoinGecko API key (HTTP 401 in public (no API key, reduced rate) mode); pool-level liquidity is not reported in this run.
+
+## Sources
+CoinGecko API (public (no API key, reduced rate) mode), endpoints used:
+- GET /onchain/networks/solana/tokens/{address}
+- GET /coins/{id}
+- GET /coins/markets?ids=
+- GET /coins/{id}/market_chart?days=30
+- GET /onchain/networks/solana/tokens/{address}/top_pools
+Every figure above comes from these API responses, or is a statistic
+computed from the returned price history (labelled as computed).

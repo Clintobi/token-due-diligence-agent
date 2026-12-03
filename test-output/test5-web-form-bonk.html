@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Token Due-Diligence Agent</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 820px; padding: 0 1rem; }
+  form { display: flex; gap: .5rem; margin: 1rem 0; }
+  input[type=text] { flex: 1; padding: .6rem; font-size: 1rem; }
+  button { padding: .6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+  pre { background: #111; color: #eee; padding: 1rem; overflow-x: auto; white-space: pre-wrap; }
+  .error { background: #fee; border: 1px solid #c66; padding: 1rem; }
+  .hint { color: #555; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Solana Token Due-Diligence Agent</h1>
+<p>Paste a <strong>Solana token mint address</strong> or a <strong>ticker / CoinGecko coin id</strong>
+(e.g. <code>solana</code>, <code>BONK</code>, or the wrapped SOL mint
+<code>So11111111111111111111111111111111111111112</code>) and get a structured
+due-diligence report built entirely from live CoinGecko data.</p>
+<form method="post" action="/">
+  <input type="text" name="token" placeholder="Mint address or ticker" value="BONK" required>
+  <button type="submit">Run report</button>
+</form>
+<p class="hint">API mode: public (no API key, reduced rate). Every number in the report comes from the CoinGecko API;
+missing fields are stated, never invented.</p>
+<pre>========================================================================
+TOKEN DUE-DILIGENCE REPORT -- Bonk (BONK)
+Fetched: 2026-12-03 20:23 UTC | API mode: public (no API key, reduced rate)
+========================================================================
+
+## What this token is
+Name: Bonk
+Symbol: BONK
+CoinGecko id: bonk
+Solana mint: DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
+Categories: BNB Chain Ecosystem, Solana Ecosystem, Polygon Ecosystem, Meme, Arbitrum Ecosystem, Ethereum Ecosystem, Aptos Ecosystem, Dog-Themed, Solana Meme, Neon Ecosystem, GMCI Meme Index, GMCI Index, Made in USA, Unichain Ecosystem, Coinbase 50 Index, 4chan-Themed
+Homepage: https://www.bonkcoin.com/
+About: Bonk is a dog-themed memecoin on the Solana blockchain, launched on Christmas Day 2022 to revitalize the Solana community following the FTX collapse. Created by an anonymous team of 22 Solana developers and builders, Bonk distributed 50% of its total 100 trillion token supply via airdrop to community members including NFT collectors, developers, and artists. 
+
+The project positions itself as &quot;the ...
+
+## Market snapshot (CoinGecko)
+Price: $0.00000203
+Market cap: $178,675,612.00 (rank: 161)
+Fully diluted valuation: $178,675,612.00
+24h volume: $33,210,638.00
+24h range: $0.00000196 - $0.00000215
+Circulating supply: 87,994,263,616,662
+Total supply: 87,994,263,801,965
+Max supply: 87,995,282,867,001
+Change: 24h -5.92% | 7d -8.03% | 30d -28.11%
+All-time high: $0.00005825 (-96.52% from ATH)
+
+## Liquidity &amp; volume health
+24h volume / market cap: 18.59%
+Onchain (Solana) total pool reserves: not reported by CoinGecko
+Onchain (Solana) 24h volume: not reported by CoinGecko
+Onchain FDV: not reported by CoinGecko
+Top pool: not included in this run (see notes)
+
+## Price trend (30 days, computed from CoinGecko price history)
+Start: $0.0000028216 -&gt; End: $0.0000020264 (-28.18%)
+Window high / low: $0.0000031389 / $0.0000019758
+Daily volatility (std dev of daily returns): 4.71%
+
+## Risk flags
+[LOW] Trading activity looks healthy: 24h volume is 18.59% of market cap.
+[MEDIUM] Elevated volatility: daily return standard deviation is 4.7% over 30d.
+[MEDIUM] Price is 96.5% below its all-time high.
+
+## Verdict
+Bonk (BONK) at $0.00000203. Speculative but not alarming on the data reported: 2 medium flag(s) to weigh before buying. Verify liquidity on a Solana DEX before trading any size.
+
+## Notes &amp; data gaps
+- Onchain token lookup failed: CoinGecko /onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 -&gt; HTTP 401: Requests without API key are not allowed for this endpoint. Sign up for an API plan at: https://www.coingecko.com/en/api/pricing.
+- Onchain pool detail requires a CoinGecko API key (HTTP 401 in public (no API key, reduced rate) mode); pool-level liquidity is not reported in this run.
+
+## Sources
+CoinGecko API (public (no API key, reduced rate) mode), endpoints used:
+- GET /coins/{id}
+- GET /coins/markets?ids=
+- GET /coins/{id}/market_chart?days=30
+- GET /onchain/networks/solana/tokens/{address}
+- GET /onchain/networks/solana/tokens/{address}/top_pools
+Every figure above comes from these API responses, or is a statistic
+computed from the returned price history (labelled as computed).</pre>
+</body>
+</html>
