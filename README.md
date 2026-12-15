@@ -1,8 +1,42 @@
 # Token Due-Diligence Agent — Solana
 
+## For judges — 60-second quickstart
+
+- **Live demo (no setup):** https://huggingface.co/spaces/ClintObi/token-due-diligence-agent
+  — paste a Solana mint address, ticker or CoinGecko id and get the full
+  scored report; the screener and decision log are one click away.
+- **Run it locally (after the one-time setup in [Running it](#running-it)):**
+
+  ```bash
+  .venv/bin/python -m app.web    # http://127.0.0.1:5000
+  ```
+
+  or a single CLI report: `.venv/bin/python -m app.cli BONK`
+- **Where the substance is documented in this README:**
+  - **Scoring rubric** — the transparent 0–100 roll-up (liquidity 30,
+    standing 25, trend 20, stability 15, activity 10) is described under
+    [What a report contains](#what-a-report-contains) and implemented in
+    `app/scoring.py`; every component prints its basis, and missing data
+    rescales instead of scoring as zero.
+  - **Solana pool checks** — [How Solana is used](#how-solana-is-used) and
+    the onchain rows of the [endpoint table](#how-the-coingecko-api-is-used):
+    liquidity is judged on Solana DEX pool reserves from CoinGecko's
+    `/onchain/networks/solana` endpoints, not just exchange volume.
+  - **Decision log** — [the Decision log section](#decision-log): every
+    scan, verdict and monitor alert is persisted to a SQLite log
+    (`data/agent.db`) with the figures behind it, so every call the agent
+    has made is auditable.
+
 An **agent** that watches Solana tokens for you, built for the **CoinGecko
 "Long Tail" hackathon** (Superteam Earn, **AI Agents track**). Submission
 deadline: **15 Dec 2026, 23:59 UTC**.
+
+- **Live demo:** https://huggingface.co/spaces/ClintObi/token-due-diligence-agent
+  (Gradio on Hugging Face Spaces, running in CoinGecko Pro mode)
+- **Repository:** https://github.com/Clintobi/token-due-diligence-agent
+- **Data attribution:** all market and onchain data is provided by the
+  [CoinGecko API](https://www.coingecko.com/en/api); every report in the app
+  carries a Sources panel naming the exact CoinGecko endpoints behind it.
 
 It does three things, continuously if you let it:
 
@@ -39,11 +73,48 @@ It does three things, continuously if you let it:
   15, activity 10; see `app/scoring.py`). Every component prints its basis,
   and if CoinGecko reports no data for a component, the total is rescaled
   over the components that could be scored — the score is never a black box.
+- **Token security & holders, verified two ways** — mint authority, freeze
+  authority, honeypot flag, GT Score, developer holding, holder count and
+  holder concentration from CoinGecko's onchain token-info and top-holders
+  endpoints, **cross-checked against the mint account read directly from
+  Solana RPC** (`getAccountInfo` at a stated slot: supply, decimals, both
+  authorities). Every figure prints its source, fetch time and (for RPC)
+  the slot. If the two sources disagree, the report flags a **mismatch** —
+  it never silently picks one. A field neither source reports is shown as
+  "not reported".
+- **Hard safety gate** — regardless of the market score, the headline
+  verdict is capped at **"Avoid — manual review required"** when the freeze
+  authority is live, when CoinGecko flags a honeypot, or when holder
+  concentration is extreme (top 10 holders ≥ 50% of supply, or a single
+  holder ≥ 30%). The reason is printed in the verdict and the gated verdict
+  is written to the decision log like any other. The gate asks for human
+  review, not blind trust in either direction: concentrated-but-labelled
+  treasury wallets are visible in the top-holders table for the reviewer.
 
 **Grounding rule:** every number in every output comes from a CoinGecko API
 response, or is a statistic computed from API-returned price history (and is
 labelled "computed"). If CoinGecko does not report a field, the output says
 "not reported by CoinGecko" — values are never invented.
+
+## Screenshots
+
+Captured from the live app in CoinGecko Pro mode (8 Dec 2026).
+
+**Token report — Bonk (BONK), score 57/100:** verdict up top, market and
+onchain stat cards, risk flags, the top Solana liquidity pools, the full
+score breakdown, and the Sources panel listing the CoinGecko calls used.
+
+![BONK due-diligence report](assets/screenshot-report-bonk.png)
+
+**Watchlist screener:** one scan ranked JUP 62, WIF 59, BONK 57, SOL 56,
+JTO 45 — with the monitor's recent alerts and the decision log of past
+verdicts below it, so every call the agent has made stays auditable.
+
+![Watchlist screener, monitor alerts and decision log](assets/screenshot-screener.png)
+
+**Lookup:** paste a Solana mint address, a ticker or a CoinGecko coin id.
+
+![Token lookup form](assets/screenshot-home.png)
 
 ## How the CoinGecko API is used
 
@@ -56,6 +127,8 @@ labelled "computed"). If CoinGecko does not report a field, the output says
 | `GET /coins/{id}/market_chart?days=30` | 30-day price history for trend and volatility |
 | `GET /onchain/networks/solana/tokens/{address}` | Solana onchain token data: pool reserves, onchain volume, FDV, supply |
 | `GET /onchain/networks/solana/tokens/{address}/pools` | Top liquidity pools by token contract address (requires an API key) |
+| `GET /onchain/networks/solana/tokens/{address}/info` | Token security: mint/freeze authority, honeypot flag, GT Score, holder distribution, developer holding (requires an API key) |
+| `GET /onchain/networks/solana/tokens/{address}/top_holders` | Top holder accounts with share of supply (requires an API key) |
 
 > Endpoint note: CoinGecko's docs list the pools endpoint as
 > `.../tokens/{token_address}/pools` ("Top pools by token contract
@@ -76,6 +149,12 @@ Solana is the chain this agent works on, not a checkbox:
   centralised-exchange volume.
 - For ticker/id lookups, the agent reads the coin's Solana mint from its
   CoinGecko platform list and enriches the report with the same onchain data.
+- **Direct chain verification:** the agent also reads the mint account
+  itself over Solana JSON-RPC (public mainnet endpoint, `getAccountInfo`,
+  plus `getTokenLargestAccounts` when the endpoint allows it) and
+  cross-checks CoinGecko's supply, decimals and authority claims against
+  the chain at a stated slot — CoinGecko is the data source, Solana is the
+  referee.
 
 ## Running it
 
@@ -178,9 +257,18 @@ fact.
 - `GET /api/history` — decision-log entries + alerts as JSON.
 - `GET /health` — status + API mode.
 
-### Deploying to Vercel
+### Live deployment (Hugging Face Spaces)
 
-The web UI is deployed to Vercel as a single Python serverless function:
+The live demo runs as a Gradio app on Hugging Face Spaces:
+https://huggingface.co/spaces/ClintObi/token-due-diligence-agent —
+`gradio_app.py` reuses the same `app/` package, and the CoinGecko Analyst
+key is stored as a private Space secret (never in the repo), so the demo
+runs in Pro mode with full onchain pool data.
+
+### Deploying to Vercel (alternative)
+
+The web UI can also be deployed to Vercel as a single Python serverless
+function:
 
 - `api/index.py` re-exports the Flask app from `app/web.py`, and
   `vercel.json` rewrites every path to that function (Flask does the
@@ -224,6 +312,9 @@ app/render.py       Text/Markdown rendering of a report
 app/render_html.py  HTML rendering (report page, screener page)
 app/cli.py          CLI entry point (report / scan / check / monitor / history)
 app/web.py          Flask web UI + JSON API
+gradio_app.py       Gradio wrapper for the live Hugging Face Space
+assets/             Screenshots of the live app (this README)
+SUBMISSION.md       Paste-ready Superteam Earn submission text + video script
 api/index.py        Vercel serverless entry point (re-exports app.web:app)
 vercel.json         Vercel rewrites + function config (deployment only)
 watchlist.json      Default watchlist (SOL, BONK, JUP, WIF, JTO)
@@ -231,7 +322,10 @@ test-output/        Captured live test runs (see TESTING.md)
 data/               Decision log database (git-ignored, created at runtime)
 ```
 
-## Hackathon submission fields (draft)
+## Hackathon submission fields
+
+Paste-ready copies of everything below (plus the demo-video script) live in
+[SUBMISSION.md](SUBMISSION.md).
 
 - **Project name:** Token Due-Diligence Agent for Solana
 - **Pitch:** An agent that watches the long tail of Solana tokens so you
@@ -250,5 +344,7 @@ data/               Decision log database (git-ignored, created at runtime)
   it accepts Solana mint addresses, resolves them on CoinGecko, and judges
   liquidity from Solana DEX pool reserves and onchain volume returned by
   CoinGecko's Solana onchain endpoints.
-- **Still needed before submitting:** public GitHub push, a demo video
-  (max 3 minutes), and the Superteam Earn submission form.
+- **Status:** public GitHub repo live, live demo live in Pro mode,
+  screenshots above (Mintcheck redesign, captured 15 Dec 2026). Demo
+  video re-shot 15 Dec 2026; the Superteam Earn submission is being
+  filed on 15 Dec 2026, ahead of the 23:59 UTC deadline.
