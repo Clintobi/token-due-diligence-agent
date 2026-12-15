@@ -154,3 +154,14 @@ class CoinGeckoClient:
         ``include`` parameter on the token endpoint; the old path returns
         404 even with a valid key (verified 3 Dec 2026)."""
         return self.get(f"/onchain/networks/solana/tokens/{address}/pools")
+
+    def onchain_token_info(self, address: str) -> dict:
+        """Token info for a Solana token (GeckoTerminal-backed): security
+        fields (mint/freeze authority, honeypot flag), GT Score, holder
+        distribution and developer holding. Requires an API key."""
+        return self.get(f"/onchain/networks/solana/tokens/{address}/info")
+
+    def onchain_top_holders(self, address: str) -> dict:
+        """Top holder accounts for a Solana token: address, label, amount,
+        percentage of supply and USD value per holder. Requires an API key."""
+        return self.get(f"/onchain/networks/solana/tokens/{address}/top_holders")

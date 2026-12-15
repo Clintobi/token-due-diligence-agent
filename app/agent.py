@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 
 from .client import ApiError, CoinGeckoClient
 from .scoring import score_report
+from .security import build_security_section
 
 BASE58_RE = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 
@@ -234,7 +235,27 @@ class DueDiligenceAgent:
             liq["top_pool"] = parsed_pools[0] if parsed_pools else None
         report["liquidity_volume"] = liq
 
+        # ------------------------- token security & Solana RPC verification
+        # CoinGecko token info / top holders, cross-checked against the
+        # mint account read directly from Solana RPC. Degrades to notes —
+        # never sinks the market report.
+        report["security"] = None
+        if mint_address:
+            cg_supply = self._onchain_supply(onchain_attrs) or report["market_snapshot"].get("total_supply")
+            try:
+                self._track("GET /onchain/networks/solana/tokens/{address}/info")
+                self._track("GET /onchain/networks/solana/tokens/{address}/top_holders")
+                self._track("Solana RPC getAccountInfo + getTokenLargestAccounts (public mainnet)")
+                report["security"] = build_security_section(
+                    self.client, mint_address, cg_total_supply=cg_supply
+                )
+                for note in report["security"].get("notes") or []:
+                    report["notes"].append(f"Security: {note}")
+            except Exception as exc:  # diligence must not sink the report
+                report["notes"].append(f"Security section failed: {exc}")
+
         report["risk_flags"] = self._risk_flags(report)
+        report["risk_flags"].extend(self._security_flags(report))
         report["score"] = score_report(report)
         report["verdict"] = self._verdict(report)
         report["sources"] = {
@@ -380,6 +401,30 @@ class DueDiligenceAgent:
             add("info", "No Solana mint address is associated with this coin on CoinGecko.")
         return flags
 
+    def _security_flags(self, report: dict) -> list[dict]:
+        """Risk flags derived from the security section: gate reasons,
+        a live mint authority, and CoinGecko-vs-RPC mismatches."""
+        security = report.get("security") or {}
+        if not security:
+            return []
+        flags: list[dict] = []
+        gate = security.get("gate") or {}
+        for reason in gate.get("reasons") or []:
+            flags.append({"level": "high", "message": f"SAFETY GATE — {reason}"})
+        summary = security.get("summary") or {}
+        if summary.get("mint_authority_live"):
+            flags.append({
+                "level": "medium",
+                "message": "Mint authority is live: the issuer can mint new supply at will, diluting holders.",
+            })
+        for check in security.get("cross_checks") or []:
+            if check.get("status") == "mismatch":
+                flags.append({
+                    "level": "high",
+                    "message": f"Verification mismatch ({check['name']}): {check['detail']}",
+                })
+        return flags
+
     def _verdict(self, report: dict) -> str:
         token = report["token"]
         snap = report["market_snapshot"]
@@ -414,5 +459,16 @@ class DueDiligenceAgent:
                 " On the metrics CoinGecko reports, nothing stands out as a red flag; "
                 "it screens as an established, liquid token. Still confirm pool depth "
                 "on a Solana DEX before trading."
+            )
+        gate = (report.get("security") or {}).get("gate") or {}
+        if gate.get("triggered"):
+            score = report.get("score") or {}
+            reasons = " ".join(gate.get("reasons") or [])
+            return (
+                f"AVOID — manual review required (hard safety gate). {reasons} "
+                f"The market score alone was {score.get('total')}/100, but the "
+                "safety gate overrides it: do not act on the market data until "
+                "a human has reviewed the gate reason(s). "
+                f"Market view before the gate: {opening + risk_txt}"
             )
         return opening + risk_txt

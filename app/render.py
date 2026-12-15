@@ -106,6 +106,35 @@ def render_text(report: dict) -> str:
     else:
         lines.append("No risk flags generated.")
 
+    sec = report.get("security")
+    if sec:
+        gate = sec.get("gate") or {}
+        lines.append("\n## Token security & holders (CoinGecko onchain + Solana RPC)")
+        if gate.get("triggered"):
+            lines.append("*** SAFETY GATE TRIPPED: AVOID — manual review required ***")
+            for reason in gate.get("reasons") or []:
+                lines.append(f"  GATE: {reason}")
+        else:
+            lines.append("Safety gate: not tripped (no live freeze authority, no honeypot "
+                         "flag, concentration below gate thresholds: top 10 >= 50% / single >= 30%).")
+        for f in sec.get("figures") or []:
+            prov = f"[{f.get('source')}; fetched {f.get('fetched_at_utc')}"
+            if f.get("slot") is not None:
+                prov += f"; slot {f['slot']}"
+            prov += "]"
+            lines.append(f"{f.get('label')}: {f.get('display')} {prov}")
+        for c in sec.get("cross_checks") or []:
+            lines.append(f"Cross-check [{c.get('status')}]: {c.get('name')} — {c.get('detail')}")
+        holders = sec.get("top_holders") or []
+        if holders:
+            lines.append("Top holders (CoinGecko onchain):")
+            for h in holders:
+                pct = h.get("percentage")
+                lines.append(
+                    f"  {h.get('rank')}. {h.get('address')} -- "
+                    f"{f'{pct:.2f}%' if pct is not None else MISSING} of supply"
+                )
+
     score = report.get("score") or {}
     lines.append("\n## Overall score (computed from the figures above)")
     if score.get("total") is not None:

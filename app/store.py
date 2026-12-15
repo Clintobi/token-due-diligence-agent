@@ -94,6 +94,9 @@ def entry_from_report(report: dict) -> dict:
     liq = report.get("liquidity_volume") or {}
     trend = report.get("trend") or {}
     score = report.get("score") or {}
+    security = report.get("security") or {}
+    sec_summary = security.get("summary") or {}
+    sec_gate = security.get("gate") or {}
     return {
         "query": report.get("query"),
         "coin_id": token.get("coin_id"),
@@ -119,6 +122,19 @@ def entry_from_report(report: dict) -> dict:
             "top_pool": liq.get("top_pool"),
             "score_components": (score.get("components") or {}),
             "api_mode": report.get("api_mode"),
+            "security_gate_triggered": bool(sec_gate.get("triggered")),
+            "security_gate_reasons": sec_gate.get("reasons") or [],
+            "security": {
+                "mint_authority_live": sec_summary.get("mint_authority_live"),
+                "freeze_authority_live": sec_summary.get("freeze_authority_live"),
+                "honeypot": sec_summary.get("honeypot"),
+                "gt_score": sec_summary.get("gt_score"),
+                "holder_count": sec_summary.get("holder_count"),
+                "top10_pct": sec_summary.get("top10_pct"),
+                "top1_pct": sec_summary.get("top1_pct"),
+                "rpc_slot": sec_summary.get("rpc_slot"),
+                "mismatches": sec_summary.get("mismatches") or [],
+            } if security else None,
         },
     }
 

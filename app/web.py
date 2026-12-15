@@ -80,14 +80,7 @@ def index():
     else:
         token = (request.args.get("token") or "").strip()
 
-    body = (
-        "<h1>Solana Token Due-Diligence Agent</h1>"
-        "<p class=\"sub\">Paste a Solana mint address, a ticker or a CoinGecko coin id. The agent pulls "
-        "live CoinGecko market and onchain Solana data, scores the token on a published rubric, flags "
-        "the risks and gives a plain-language verdict. Every number is from the CoinGecko API — missing "
-        "data is stated, never invented.</p>"
-        + lookup_form(token)
-    )
+    body = lookup_form(token)
     if token:
         try:
             report = DueDiligenceAgent().build_report(token)
@@ -101,7 +94,7 @@ def index():
             body += render_report_html(report)
         except (ApiError, ValueError) as exc:
             body += f"<div class=\"error\">Error: {html.escape(str(exc))}</div>"
-    return page("Solana Token Due-Diligence Agent", body)
+    return page("Mintcheck · Solana Token Due Diligence", body)
 
 
 @app.get("/screener")
